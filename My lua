@@ -1,0 +1,1847 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local UIS = game:GetService("UserInputService")
+local plr = Players.LocalPlayer
+local NAME = "PROJECT LINUKS"
+local MUSICPITCH = 1
+local PITCHES = {[3] = 0.1} -- per-music speed (pitch) override, by music number
+local MUSICS = {"71473864266260", "134763052215450", "77484784570543", "90390662535933", "1839246711"}
+local function toId(n) return "rbxassetid://" .. n end
+local G = (getgenv and getgenv()) or _G
+local H = {state = {}, mset = {}, busy = false}
+G.n00b = H
+H.plr, H.Players, H.Lighting = plr, Players, Lighting
+H.FACES = Enum.NormalId:GetEnumItems()
+H.toId = toId
+H.usedNums = {}
+for _, n in ipairs({
+    "128486932337557", "110437676963312", "112911916296972", "123280534523980", "110213842644936",
+    "99392654017842", "93481124980420", "71323390830819",
+    "118118694029301", "94542899877679",
+}) do
+    H.usedNums[n] = true
+end
+
+for _, n in ipairs({NAME, "n00bd0lan executor", "n00bgui", "n00byd0lan gui f3x ultimate", "n00bygui f3x", "GUI VIRUSINJECT V1 ULTIMATE", "GUI VIRUSINJECT ULTIMATE"}) do
+    for _, c in ipairs({game:GetService("CoreGui"), plr:FindFirstChild("PlayerGui")}) do
+        pcall(function() if c:FindFirstChild(n) then c[n]:Destroy() end end)
+    end
+    pcall(function() if gethui and gethui():FindFirstChild(n) then gethui()[n]:Destroy() end end)
+end
+local gui = Instance.new("ScreenGui")
+gui.Name = NAME
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999
+if not pcall(function() gui.Parent = gethui() end) or not gui.Parent then
+    if not pcall(function() gui.Parent = game:GetService("CoreGui") end) or not gui.Parent then
+        gui.Parent = plr:WaitForChild("PlayerGui")
+    end
+end
+
+local W = Color3.fromRGB(0, 0, 0)
+local B = Color3.fromRGB(255, 255, 255)
+local BTNBG = Color3.fromRGB(20, 20, 20)
+local function stroke(o, t)
+    local s = Instance.new("UIStroke", o)
+    s.Color = B
+    s.Thickness = t
+    s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+end
+
+local f = Instance.new("Frame", gui)
+f.Size = UDim2.new(0, 470, 0, 342)
+f.Position = UDim2.new(0.5, -235, 0.05, 0)
+f.BackgroundTransparency = 1
+f.BorderSizePixel = 0
+f.ClipsDescendants = true
+stroke(f, 3)
+local bg = Instance.new("ImageLabel", f)
+bg.Name = "Background"
+bg.Size = UDim2.new(1, 0, 1, 0)
+bg.BackgroundColor3 = W
+bg.BackgroundTransparency = 0
+bg.Image = toId("110437676963312")
+bg.ScaleType = Enum.ScaleType.Crop
+bg.ZIndex = 0
+
+local function label(txt, y, h, size, font)
+    local l = Instance.new("TextLabel", f)
+    l.Size = UDim2.new(1, 0, 0, h)
+    l.Position = UDim2.new(0, 0, 0, y)
+    l.BackgroundColor3 = W
+    l.BackgroundTransparency = 0.35
+    l.Text = txt
+    l.TextColor3 = B
+    l.Font = font
+    l.TextSize = size
+    return l
+end
+local title = label(NAME, 0, 32, 20, Enum.Font.GothamBold)
+title.TextXAlignment = Enum.TextXAlignment.Center
+title.Active = true
+local status = Instance.new("TextLabel", f)
+status.Name = "StatusBar"
+status.Position = UDim2.new(0, 6, 0, 296)
+status.Size = UDim2.new(0, 302, 0, 40)
+status.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+status.BackgroundTransparency = 0.1
+status.BorderSizePixel = 0
+status.Text = "HALLO HACKERMAN"
+status.TextColor3 = B
+status.Font = Enum.Font.Code
+status.TextSize = 12
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.TextYAlignment = Enum.TextYAlignment.Top
+status.TextWrapped = true
+status.TextTruncate = Enum.TextTruncate.AtEnd
+status.Active = false
+status.ClipsDescendants = true
+stroke(status, 2)
+do
+    local sp = Instance.new("UIPadding", status)
+    sp.PaddingLeft = UDim.new(0, 6)
+    sp.PaddingRight = UDim.new(0, 6)
+    sp.PaddingTop = UDim.new(0, 4)
+end
+local COLOR_OK = Color3.fromRGB(90, 255, 130)
+local COLOR_BAD = Color3.fromRGB(255, 85, 85)
+-- true = success (green), false = failure (red), nil = neutral/progress (white)
+local function classify(t)
+    local l = t:lower()
+    for _, k in ipairs({"fail", "error", "not found", "not in backpack", "can't", "cannot", "lost", "rejected", "blocked", "empty", "syntax", "not applied"}) do
+        if l:find(k, 1, true) then
+            if k == "fail" and t:find("^Particle:") then return nil end
+            return false
+        end
+    end
+    if t:find("^Particle:") or t:find("^Loaded") or t:find("^Settings") or t:find("^No ") then return nil end
+    if t:sub(-3) == "..." or t:find("^[%w ]+ %d+/%d+$") then return nil end
+    return true
+end
+local statusCount = 0
+local function setStatus(t, ok)
+    statusCount = statusCount + 1
+    t = tostring(t)
+    if ok == nil then ok = classify(t) end
+    status.Text = "> " .. t
+    status.TextColor3 = (ok == true and COLOR_OK) or (ok == false and COLOR_BAD) or B
+end
+H.status = setStatus
+local injected, injecting = false, false
+-- the GUI does nothing until the Inject button has been pressed
+local function needInject()
+    if injected then return false end
+    setStatus("Press Inject first!", false)
+    return true
+end
+
+-- drag the window by the title bar
+do
+    local dragging, dragStart, startPos = false, nil, nil
+    title.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = i.Position
+            startPos = f.Position
+            i.Changed:Connect(function()
+                if i.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    UIS.InputChanged:Connect(function(i)
+        if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+            local d = i.Position - dragStart
+            f.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+        end
+    end)
+end
+
+-- open / close button + RightShift
+local tog = Instance.new("TextButton", gui)
+tog.Size = UDim2.new(0, 90, 0, 30)
+tog.Position = UDim2.new(0, 10, 0.5, -15)
+tog.BackgroundColor3 = BTNBG
+tog.BackgroundTransparency = 0.15
+tog.Text = "Close"
+tog.TextColor3 = B
+tog.Font = Enum.Font.GothamBold
+tog.TextSize = 14
+tog.Active = true
+tog.Draggable = true
+stroke(tog, 2)
+local function toggleGui()
+    f.Visible = not f.Visible
+    tog.Text = f.Visible and "Close" or "Open"
+end
+tog.MouseButton1Click:Connect(toggleGui)
+UIS.InputBegan:Connect(function(i, gp)
+    if not gp and i.KeyCode == Enum.KeyCode.RightShift then
+        toggleGui()
+    end
+end)
+
+-- ===== shared helpers (used by the scripts shown in the executor) =====
+function H.api()
+    for _, c in ipairs({plr.Backpack, plr.Character}) do
+        if c then
+            for _, t in ipairs(c:GetChildren()) do
+                if t:IsA("Tool") and t:FindFirstChild("SyncAPI") then
+                    return t.SyncAPI.ServerEndpoint
+                end
+            end
+        end
+    end
+end
+function H.ours(d)
+    if not d:IsA("Decal") then return false end
+    local t = tostring(d.Texture)
+    for n in pairs(H.usedNums) do
+        if t:find(n, 1, true) then return true end
+    end
+    return false
+end
+function H.f3x(api, action, items, extra)
+    return api:InvokeServer(action, items, extra)
+end
+function H.step(fn)
+    local ok = pcall(fn)
+    task.wait(0.1)
+    return ok
+end
+function H.parts()
+    local l = {}
+    for _, p in ipairs(workspace:GetDescendants()) do
+        if p:IsA("BasePart") and not p:IsA("Terrain") and not H.mset[p] then
+            l[#l + 1] = p
+        end
+    end
+    return l
+end
+function H.chunks(list, n)
+    local lists = {}
+    for i = 1, #list, n do
+        lists[#lists + 1] = table.move(list, i, math.min(i + n - 1, #list), 1, {})
+    end
+    return lists
+end
+local function invoke(api, action, data, extra)
+    local done = false
+    task.spawn(function()
+        pcall(function()
+            if extra ~= nil then
+                api:InvokeServer(action, data, extra)
+            else
+                api:InvokeServer(action, data)
+            end
+        end)
+        done = true
+    end)
+    local t0 = os.clock()
+    while not done and os.clock() - t0 < 10 do task.wait() end
+end
+function H.runPool(api, action, lists, label_, extra)
+    local nextI, finished, doneN = 1, 0, 0
+    local workers = math.min(12, #lists)
+    if workers == 0 then return end
+    for _ = 1, workers do
+        task.spawn(function()
+            while true do
+                local i = nextI
+                nextI = i + 1
+                local l = lists[i]
+                if not l then break end
+                invoke(api, action, l, extra)
+                doneN = doneN + 1
+                setStatus(label_ .. " " .. doneN .. "/" .. #lists)
+            end
+            finished = finished + 1
+        end)
+    end
+    repeat task.wait() until finished >= workers
+end
+local function findChatBox()
+    local roots = {game:GetService("CoreGui"), plr:FindFirstChild("PlayerGui")}
+    for _, r in ipairs(roots) do
+        if r then
+            for _, d in ipairs(r:GetDescendants()) do
+                if d:IsA("TextBox") then
+                    if d.Name == "ChatBar" then return d end
+                    if d.Name == "TextBox" and d:FindFirstAncestor("chatInputBar") then
+                        return d
+                    end
+                end
+            end
+        end
+    end
+end
+local function typeChat(msg)
+    local tb = findChatBox()
+    if not tb then return false end
+    local ok = pcall(function()
+        tb:CaptureFocus()
+        task.wait(0.15)
+        tb.Text = msg
+        task.wait(0.15)
+        tb:ReleaseFocus(true)
+    end)
+    return ok
+end
+local function sendDirect(msg)
+    local TCS = game:GetService("TextChatService")
+    if TCS.ChatVersion == Enum.ChatVersion.TextChatService then
+        local chans = TCS:FindFirstChild("TextChannels")
+        local ch = chans and (chans:FindFirstChild("RBXGeneral") or chans:FindFirstChildOfClass("TextChannel"))
+        if ch and pcall(function() ch:SendAsync(msg) end) then return true end
+    end
+    local ev = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
+    local say = ev and ev:FindFirstChild("SayMessageRequest")
+    if say then
+        say:FireServer(msg, "All")
+        return true
+    end
+    return false
+end
+function H.say(msg)
+    if typeChat(msg) then
+        setStatus("Typed: " .. msg)
+    elseif sendDirect(msg) then
+        setStatus("Sent: " .. msg)
+    else
+        setStatus("Chat not found!")
+    end
+end
+function H.rc()
+    local hd = game:GetService("ReplicatedStorage"):WaitForChild("HDAdminHDClient", 5)
+    local sig = hd and hd:FindFirstChild("Signals")
+    return sig and sig:FindFirstChild("RequestCommandSilent")
+end
+function H.hd(cmd, okText)
+    task.spawn(function()
+        local rc = H.rc()
+        if not rc then
+            setStatus("HD Admin not found!")
+            return
+        end
+        local ok = pcall(function() rc:InvokeServer(cmd) end)
+        setStatus(ok and okText or "Command failed")
+    end)
+end
+function H.boost()
+    for _, root in ipairs({workspace, game:GetService("SoundService")}) do
+        for _, s in ipairs(root:GetDescendants()) do
+            if s:IsA("Sound") then
+                local sid = tostring(s.SoundId)
+                for _, m in ipairs(MUSICS) do
+                    if sid:find(m, 1, true) then
+                        pcall(function() s.Volume = 10 end)
+                        break
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- ===== scripts shown in the executor =====
+local HDR = "local H = (getgenv and getgenv() or _G).n00b\n"
+local SRC = {}
+
+SRC.char = HDR .. [==[H.hd(";char all melamun_wak", "Char all sent")
+]==]
+SRC.msg = HDR .. [==[H.hd(";m TEAM LINUKS JOIN TODAY", "Message sent")
+]==]
+SRC.notice = HDR .. [==[H.hd(";notice all TEAM LINUKS JOIN TODAY", "Notice sent")
+]==]
+SRC.gear = HDR .. [==[H.hd(";gear me 25741198", "Gear requested, check backpack")
+]==]
+SRC.btools = HDR .. [==[H.hd(";btools me", "BTools requested, check backpack")
+]==]
+SRC.title = HDR .. [==[H.hd(";titler all LINUKS", "Title sent")
+]==]
+SRC.r6 = HDR .. [==[H.hd(";r6 me", "R6 requested")
+]==]
+
+local function musicSrc(n, id)
+    return HDR
+        .. 'local rc = H.rc()\n'
+        .. 'if not rc then H.status("HD Admin not found!") return end\n'
+        .. 'local ok = pcall(function()\n'
+        .. '    rc:InvokeServer(";music ' .. id .. '")\n'
+        .. '    rc:InvokeServer(";pitch ' .. (PITCHES[n] or MUSICPITCH) .. '")\n'
+        .. '    rc:InvokeServer(";volume 10")\n'
+        .. 'end)\n'
+        .. 'H.status(ok and "Music ' .. n .. ' playing" or "Music ' .. n .. ' failed")\n'
+end
+
+SRC.vol = HDR .. [==[local S = H.state
+S.volOn = not S.volOn
+if S.volOn then
+    H.say("/volume 10")
+    H.status("Volume MAX: ON")
+    task.spawn(function()
+        while S.volOn do
+            H.boost()
+            task.wait(1)
+        end
+    end)
+else
+    H.status("Normal volume")
+end
+]==]
+
+local SKYTPL = [==[local IMG = "@IMG@" -- image ID (edit here)
+local MESH = "111891702759441"
+local SCALE = 4000
+local TIME = 6
+local api, step, f3x, status, S = H.api(), H.step, H.f3x, H.status, H.state
+if not api then status("F3X not in backpack!") return end
+local hrp = H.plr.Character and H.plr.Character:FindFirstChild("HumanoidRootPart")
+if not hrp then return end
+if S.oldTime == nil then S.oldTime = H.Lighting.ClockTime end
+pcall(function() H.Lighting.ClockTime = TIME end)
+status("Creating @LABEL@...")
+local cf = CFrame.new(hrp.Position + Vector3.new(0, 6, 0))
+local ok, part = pcall(function()
+    return api:InvokeServer("CreatePart", "Normal", cf, workspace)
+end)
+if not ok or not part then status("@LABEL@ failed: part not created") return end
+S.@KEY@ = S.@KEY@ or {}
+table.insert(S.@KEY@, part)
+H.mset[part] = true
+step(function() f3x(api, "SetName", {part}, "@NAME@") end)
+step(function() f3x(api, "SyncAnchor", {{Part = part, Anchored = true}}) end)
+step(function() f3x(api, "SyncCollision", {{Part = part, CanCollide = false}}) end)
+step(function() f3x(api, "SyncMaterial", {{Part = part, Material = Enum.Material.Neon}}) end)
+step(function() f3x(api, "SyncColor", {{Part = part, Color = Color3.new(1, 1, 1), UnionColoring = false}}) end)
+step(function() f3x(api, "CreateMeshes", {{Part = part}}) end)
+local tex = H.toId(IMG)
+pcall(function()
+    local objs = game:GetObjects(tex)
+    local o = objs and objs[1]
+    local t = o and ((o:IsA("Decal") or o:IsA("Texture")) and o.Texture or (o:IsA("ImageLabel") and o.Image))
+    if t and t ~= "" then tex = t end
+end)
+local texNum = tostring(tex):match("%d+") or IMG
+local function applyMesh()
+    step(function()
+        f3x(api, "SyncMesh", {{
+            Part = part,
+            MeshId = "rbxassetid://" .. MESH,
+            TextureId = tex,
+            Scale = Vector3.new(SCALE, SCALE, SCALE),
+        }})
+    end)
+end
+applyMesh()
+local function mesh() return part and part:FindFirstChildWhichIsA("SpecialMesh") end
+local function good()
+    local m = mesh()
+    return m ~= nil
+        and tostring(m.MeshId):find(MESH, 1, true) ~= nil
+        and tostring(m.TextureId):find(texNum, 1, true) ~= nil
+end
+for _ = 1, 3 do
+    task.wait(0.7)
+    if good() then break end
+    if not mesh() then
+        step(function() f3x(api, "CreateMeshes", {{Part = part}}) end)
+    end
+    applyMesh()
+end
+step(function() f3x(api, "SetLocked", {part}, true) end)
+pcall(function() H.Lighting.ClockTime = TIME end)
+if good() then
+    local m = mesh()
+    local sc = m and m.Scale.X or 0
+    status("@LABEL@ OK | scale " .. math.floor(sc) .. " | parent " .. tostring(part.Parent and part.Parent.Name))
+    print("[SKY] mesh=", m and m.MeshId, "tex=", m and m.TextureId, "scale=", m and m.Scale,
+          "pos=", part.Position, "anchored=", part.Anchored, "transp=", part.Transparency)
+elseif mesh() then
+    status("Mesh exists, texture not applied yet")
+else
+    status("Mesh failed to create (blocked by game?)")
+end
+]==]
+
+local SKYDELTPL = [==[local api, status, S = H.api(), H.status, H.state
+local list = S.@KEY@ or {}
+if api and #list > 0 then
+    pcall(function() api:InvokeServer("Remove", list) end)
+end
+for _, p in ipairs(list) do H.mset[p] = nil end
+S.@KEY@ = {}
+if S.oldTime ~= nil and #(S.sky or {}) == 0 and #(S.sky2 or {}) == 0 then
+    pcall(function() H.Lighting.ClockTime = S.oldTime end)
+    S.oldTime = nil
+end
+status("@LABEL@ removed")
+]==]
+
+local function skySrc(tpl, img, name, label, key)
+    local s = HDR .. tpl
+    s = s:gsub("@IMG@", img):gsub("@NAME@", name):gsub("@LABEL@", label):gsub("@KEY@", key)
+    return (s)
+end
+SRC.skyDel = skySrc(SKYDELTPL, "", "", "Skybox", "sky")
+SRC.sky2 = skySrc(SKYTPL, "97885482179516", "Sky2", "Skybox 2", "sky2")
+SRC.sky2Del = skySrc(SKYDELTPL, "", "", "Skybox 2", "sky2")
+
+local DECTPL = [==[local DECIMG = "@DEC@" -- image ID (edit here)
+local api, status = H.api(), H.status
+if H.busy then return end
+if not api then status("F3X not in backpack!") return end
+H.busy = true
+H.usedNums[DECIMG] = true
+local list = H.parts()
+local total, done = #list, 0
+local decId = H.toId(DECIMG)
+status("Decal 0/" .. total)
+for _, v in ipairs(list) do
+    task.spawn(function()
+        pcall(function()
+            api:InvokeServer("SetLocked", {v}, false)
+            for _, face in ipairs(H.FACES) do
+                api:InvokeServer("CreateTextures", {{Part = v, Face = face, TextureType = "Decal"}})
+                api:InvokeServer("SyncTexture", {{Part = v, Face = face, TextureType = "Decal", Texture = decId}})
+            end
+        end)
+        done = done + 1
+        status("Decal " .. done .. "/" .. total)
+    end)
+end
+local t0 = os.clock()
+while done < total and os.clock() - t0 < 120 do task.wait(0.2) end
+status("Done! " .. done .. "/" .. total .. " parts")
+H.busy = false
+]==]
+
+SRC.decDel = HDR .. [==[local api, status = H.api(), H.status
+if H.busy then return end
+if not api then status("F3X not in backpack!") return end
+H.busy = true
+local list = {}
+for _, d in ipairs(workspace:GetDescendants()) do
+    if H.ours(d) and not H.mset[d.Parent] then list[#list + 1] = d end
+end
+if #list == 0 then
+    status("No decals")
+    H.busy = false
+    return
+end
+H.runPool(api, "Remove", H.chunks(list, 100), "Remove")
+status("Decals removed: " .. #list)
+H.busy = false
+]==]
+
+local PARTPL = [==[local PARIMG = "@PAR@" -- image ID (edit here)
+local INTERVAL, STEPS, STEPSIZE, STEPWAIT = 0.3, 16, 1, 0.03
+local PSIZE = Vector3.new(3.5, 3.5, 0.2)
+local PSTART = Vector3.new(0, 4.5, 0)
+local status, Players, mset, S = H.status, H.Players, H.mset, H.state
+S.pMade = S.pMade or {}
+S.pConns = S.pConns or {}
+S.pRunning = S.pRunning or {}
+S.pOK, S.pFail, S.pNoImg = S.pOK or 0, S.pFail or 0, S.pNoImg or 0
+local FRONT, BACK = Enum.NormalId.Front, Enum.NormalId.Back
+local parId = H.toId(PARIMG)
+
+local function pEmit(api, head)
+    local cf = head.CFrame * CFrame.new(PSTART)
+    local ok, part = pcall(function()
+        return api:InvokeServer("CreatePart", "Normal", cf, workspace)
+    end)
+    if not ok or not part then return end
+    mset[part] = true
+    S.pMade[part] = true
+    task.spawn(function()
+        local doneN, okN = 0, 0
+        local function run(fn)
+            task.spawn(function()
+                if pcall(fn) then okN = okN + 1 end
+                doneN = doneN + 1
+            end)
+        end
+        run(function() api:InvokeServer("SetName", {part}, "particle") end)
+        run(function()
+            api:InvokeServer("CreateTextures", {
+                {Part = part, Face = FRONT, TextureType = "Decal"},
+                {Part = part, Face = BACK, TextureType = "Decal"},
+            })
+            api:InvokeServer("SyncTexture", {
+                {Part = part, Face = FRONT, TextureType = "Decal", Texture = parId},
+                {Part = part, Face = BACK, TextureType = "Decal", Texture = parId},
+            })
+        end)
+        run(function() api:InvokeServer("SyncResize", {{Part = part, Size = PSIZE, CFrame = cf}}) end)
+        run(function() api:InvokeServer("SyncCollision", {{Part = part, CanCollide = false}}) end)
+        run(function() api:InvokeServer("SyncTransparency", {{Part = part, Transparency = 1}}) end)
+        local t0 = os.clock()
+        repeat task.wait() until doneN >= 5 or os.clock() - t0 > 5
+        if okN >= 5 then S.pOK = S.pOK + 1 else S.pFail = S.pFail + 1 end
+        if (S.pOK + S.pFail) % 10 == 0 then
+            status("Particle: " .. S.pOK .. " ok / " .. S.pFail .. " failed / " .. S.pNoImg .. " no image")
+        end
+        task.spawn(function() pcall(function() api:InvokeServer("SetLocked", {part}, true) end) end)
+        task.spawn(function()
+            for _ = 1, 4 do
+                task.wait(0.12)
+                if not part.Parent then return end
+                local exists, hasTex = {}, {}
+                for _, d in ipairs(part:GetChildren()) do
+                    if d:IsA("Decal") then
+                        exists[d.Face] = true
+                        if tostring(d.Texture):find(PARIMG, 1, true) then hasTex[d.Face] = true end
+                    end
+                end
+                local c, sy = {}, {}
+                for _, face in ipairs({FRONT, BACK}) do
+                    if not exists[face] then
+                        c[#c + 1] = {Part = part, Face = face, TextureType = "Decal"}
+                    end
+                    if not hasTex[face] then
+                        sy[#sy + 1] = {Part = part, Face = face, TextureType = "Decal", Texture = parId}
+                    end
+                end
+                if #sy == 0 then return end
+                pcall(function()
+                    if #c > 0 then api:InvokeServer("CreateTextures", c) end
+                    api:InvokeServer("SyncTexture", sy)
+                end)
+            end
+            S.pNoImg = S.pNoImg + 1
+        end)
+        task.spawn(function()
+            for i = 1, STEPS do
+                pcall(function()
+                    api:InvokeServer("SyncMove", {{Part = part, CFrame = cf + Vector3.new(0, i * STEPSIZE, 0)}})
+                end)
+                task.wait(STEPWAIT)
+            end
+            pcall(function() api:InvokeServer("Remove", {part}) end)
+            S.pMade[part] = nil
+        end)
+    end)
+end
+
+local function pRun(p)
+    if S.pRunning[p] then return end
+    S.pRunning[p] = true
+    task.spawn(function()
+        while S.pOn and p.Parent do
+            local api = H.api()
+            local head = p.Character and p.Character:FindFirstChild("Head")
+            if api and head then pEmit(api, head) end
+            task.wait(INTERVAL)
+        end
+        S.pRunning[p] = nil
+    end)
+end
+
+S.pOn = not S.pOn
+if S.pOn then
+    if not H.api() then
+        S.pOn = false
+        status("F3X not in backpack!")
+        return
+    end
+    status("Head particle running...")
+    task.spawn(function()
+        pcall(function()
+            local d = Instance.new("Decal")
+            d.Texture = parId
+            game:GetService("ContentProvider"):PreloadAsync({d})
+            d:Destroy()
+        end)
+    end)
+    for _, p in ipairs(Players:GetPlayers()) do pRun(p) end
+    S.pConns[#S.pConns + 1] = Players.PlayerAdded:Connect(pRun)
+else
+    for _, c in ipairs(S.pConns) do c:Disconnect() end
+    S.pConns = {}
+    local list = {}
+    for part in pairs(S.pMade) do list[#list + 1] = part end
+    S.pMade = {}
+    local api = H.api()
+    if api and #list > 0 then
+        pcall(function() api:InvokeServer("Remove", list) end)
+    end
+    status("Head particle stopped")
+end
+]==]
+
+SRC.fire = HDR .. [==[local FIRESIZE, FIREHEAT = 30, 25
+local FIRECOLOR = Color3.fromRGB(255, 0, 0)
+local FIRECOLOR2 = Color3.fromRGB(120, 0, 0)
+local api, status, S = H.api(), H.status, H.state
+if H.busy then return end
+if not api then status("F3X not in backpack!") return end
+H.busy = true
+S.fireParts = S.fireParts or {}
+if not S.fireOn then
+    S.fireOn = true
+    local list = H.parts()
+    local total, done = #list, 0
+    status("666 Fire 0/" .. total)
+    for _, v in ipairs(list) do
+        S.fireParts[v] = true
+        task.spawn(function()
+            pcall(function()
+                api:InvokeServer("SetLocked", {v}, false)
+                api:InvokeServer("CreateDecorations", {{Part = v, DecorationType = "Fire"}})
+                api:InvokeServer("SyncDecorate", {{
+                    Part = v,
+                    DecorationType = "Fire",
+                    Size = FIRESIZE,
+                    Heat = FIREHEAT,
+                    Color = FIRECOLOR,
+                    SecondaryColor = FIRECOLOR2,
+                }})
+            end)
+            done = done + 1
+            status("666 Fire " .. done .. "/" .. total)
+        end)
+    end
+    local t0 = os.clock()
+    while done < total and os.clock() - t0 < 120 do task.wait(0.2) end
+    status("666! " .. done .. "/" .. total .. " parts burned")
+else
+    S.fireOn = false
+    local list = {}
+    for _, d in ipairs(workspace:GetDescendants()) do
+        if d:IsA("Fire") and S.fireParts[d.Parent] then list[#list + 1] = d end
+    end
+    S.fireParts = {}
+    if #list > 0 then
+        H.runPool(api, "Remove", H.chunks(list, 100), "Extinguish")
+    end
+    status("Fire extinguished: " .. #list)
+end
+H.busy = false
+]==]
+
+SRC.unanchor = HDR .. [==[local api, status, S = H.api(), H.status, H.state
+if H.busy then return end
+if not api then status("F3X not in backpack!") return end
+H.busy = true
+if not S.unOn then
+    S.unOn = true
+    local list = H.parts()
+    S.unParts = {}
+    for _, v in ipairs(list) do
+        if v.Anchored then S.unParts[#S.unParts + 1] = v end
+    end
+    status("Unanchor " .. #list .. " parts...")
+    H.runPool(api, "SetLocked", H.chunks(list, 100), "Unlock", false)
+    local items = {}
+    for i, v in ipairs(list) do items[i] = {Part = v, Anchored = false} end
+    H.runPool(api, "SyncAnchor", H.chunks(items, 100), "Unanchor")
+    status("Unanchor done: " .. #list .. " parts")
+else
+    S.unOn = false
+    local items = {}
+    for _, v in ipairs(S.unParts or {}) do
+        if v.Parent then items[#items + 1] = {Part = v, Anchored = true} end
+    end
+    S.unParts = {}
+    H.runPool(api, "SyncAnchor", H.chunks(items, 100), "Anchor")
+    status("Anchor restored: " .. #items .. " parts")
+end
+H.busy = false
+]==]
+
+SRC.tilt = HDR .. [==[local TILT = -30
+local api, status, S = H.api(), H.status, H.state
+if H.busy then return end
+if not api then status("F3X not in backpack!") return end
+H.busy = true
+if not S.rotOn then
+    S.rotOn = true
+    local list = H.parts()
+    S.rotOrig = {}
+    for _, v in ipairs(list) do S.rotOrig[v] = v.CFrame end
+    status("Rotation: unlocking " .. #list .. " parts...")
+    H.runPool(api, "SetLocked", H.chunks(list, 100), "Unlock", false)
+    local items = {}
+    for v, cf0 in pairs(S.rotOrig) do
+        if v.Parent then
+            items[#items + 1] = {
+                Part = v,
+                CFrame = CFrame.new(cf0.Position) * CFrame.Angles(0, 0, math.rad(TILT)) * (cf0 - cf0.Position),
+            }
+        end
+    end
+    H.runPool(api, "SyncMove", H.chunks(items, 100), "Tilt")
+    status("Parts tilted: " .. #items)
+else
+    S.rotOn = false
+    local items = {}
+    for v, cf0 in pairs(S.rotOrig or {}) do
+        if v.Parent then items[#items + 1] = {Part = v, CFrame = cf0} end
+    end
+    S.rotOrig = {}
+    H.runPool(api, "SyncMove", H.chunks(items, 100), "Restore")
+    status("Rotation restored: " .. #items .. " parts")
+end
+H.busy = false
+]==]
+
+SRC.pad = HDR .. [==[local PADSIZE = Vector3.new(1, 10, 10)
+local PADCOLOR = Color3.fromRGB(135, 45, 165)
+local PADGAP = 0.05
+local PADLEAD = 1.0
+local api, step, f3x, status, S = H.api(), H.step, H.f3x, H.status, H.state
+
+if S.padOn then
+    S.padOn = false
+    S.padToken = (S.padToken or 0) + 1
+    if api and S.pad then
+        pcall(function() api:InvokeServer("Remove", {S.pad}) end)
+    end
+    if S.pad then H.mset[S.pad] = nil end
+    S.pad = nil
+    status("Float pad stopped")
+    return
+end
+
+if not api then status("F3X not in backpack!") return end
+local hrp = H.plr.Character and H.plr.Character:FindFirstChild("HumanoidRootPart")
+if not hrp then status("Character not found!") return end
+
+local padRest = nil
+local padRot = CFrame.Angles(0, 0, math.rad(90))
+local function measureRest(root)
+    local rest = 3
+    local ch = root.Parent
+    if ch then
+        local low = math.huge
+        for _, v in ipairs(ch:GetChildren()) do
+            if v:IsA("BasePart") then
+                local half = (math.abs(v.CFrame.UpVector.Y) * v.Size.Y + math.abs(v.CFrame.RightVector.Y) * v.Size.X + math.abs(v.CFrame.LookVector.Y) * v.Size.Z) / 2
+                low = math.min(low, v.Position.Y - half)
+            end
+        end
+        if low < math.huge then rest = root.Position.Y - low end
+    end
+    return rest
+end
+local function padCF(root, lead)
+    if padRest == nil or padRest ~= padRest then padRest = measureRest(root) end
+    local pos = root.Position
+    if lead and lead > 0 then
+        local v = root.AssemblyLinearVelocity
+        pos = pos + Vector3.new(v.X * lead, math.min(v.Y, 0) * lead, v.Z * lead)
+    end
+    local y = pos.Y - padRest - PADGAP - PADSIZE.X / 2
+    return CFrame.new(pos.X, y, pos.Z) * padRot
+end
+
+S.padOn = true
+S.padToken = (S.padToken or 0) + 1
+local token = S.padToken
+status("Creating float pad...")
+local cf = padCF(hrp)
+local ok, pad = pcall(function()
+    return api:InvokeServer("CreatePart", "Cylinder", cf, workspace)
+end)
+if not ok or not pad then
+    S.padOn = false
+    status("Float pad failed: part not created")
+    return
+end
+S.pad = pad
+H.mset[pad] = true
+step(function() f3x(api, "SetName", {pad}, "FloatPad") end)
+step(function() f3x(api, "SyncAnchor", {{Part = pad, Anchored = true}}) end)
+step(function() f3x(api, "SyncCollision", {{Part = pad, CanCollide = true}}) end)
+step(function() f3x(api, "SyncMaterial", {{Part = pad, Material = Enum.Material.SmoothPlastic}}) end)
+step(function() f3x(api, "SyncColor", {{Part = pad, Color = PADCOLOR, UnionColoring = false}}) end)
+step(function() f3x(api, "SyncResize", {{Part = pad, Size = PADSIZE, CFrame = cf}}) end)
+for _ = 1, 3 do
+    task.wait(0.3)
+    if not pad.Parent then break end
+    if (pad.Size - PADSIZE).Magnitude < 0.1 then break end
+    step(function() f3x(api, "SyncResize", {{Part = pad, Size = PADSIZE, CFrame = cf}}) end)
+end
+do
+    local sz = pad.Size
+    if sz.X <= sz.Y and sz.X <= sz.Z then
+        padRot = CFrame.Angles(0, 0, math.rad(90))
+    elseif sz.Z < sz.Y then
+        padRot = CFrame.Angles(math.rad(90), 0, 0)
+    else
+        padRot = CFrame.new()
+    end
+    print("[PAD] size=", sz, "rot ok, shape=", pad:IsA("Part") and pad.Shape or "?")
+end
+step(function() f3x(api, "SetLocked", {pad}, true) end)
+status("Float pad active | size " .. string.format("%.1f/%.1f/%.1f", pad.Size.X, pad.Size.Y, pad.Size.Z))
+
+local lastPos = cf.Position
+local inflight, MAXFLIGHT = 0, 4
+local rtt = 0.1
+while S.padOn and S.padToken == token do
+    local a = H.api()
+    local h = H.plr.Character and H.plr.Character:FindFirstChild("HumanoidRootPart")
+    if not pad.Parent then break end
+    if a and h and inflight < MAXFLIGHT then
+        local lead = math.clamp(rtt * PADLEAD, 0, 0.35)
+        local target = padCF(h, lead)
+        if (target.Position - lastPos).Magnitude > 0.02 then
+            lastPos = target.Position
+            inflight = inflight + 1
+            task.spawn(function()
+                local t0 = os.clock()
+                pcall(function()
+                    a:InvokeServer("SyncMove", {{Part = pad, CFrame = target}})
+                end)
+                rtt = rtt * 0.8 + (os.clock() - t0) * 0.2
+                inflight = inflight - 1
+            end)
+        end
+    end
+    task.wait()
+end
+if S.padToken == token and S.padOn then
+    S.padOn = false
+    status("Float pad lost")
+end
+]==]
+
+SRC.disco = HDR .. [==[local WAIT, SHAPEWAIT = 0.15, 0.15
+local COLORS = {
+    Color3.fromRGB(255, 0, 0),
+    Color3.fromRGB(0, 255, 0),
+    Color3.fromRGB(0, 0, 255),
+    Color3.fromRGB(255, 255, 0),
+    Color3.fromRGB(255, 0, 170),
+    Color3.fromRGB(255, 130, 0),
+    Color3.fromRGB(130, 0, 200),
+    Color3.fromRGB(255, 255, 255),
+}
+local SHAPES = {Enum.MeshType.Sphere, Enum.MeshType.Cylinder, Enum.MeshType.Brick}
+local LIMBSHAPES = {Enum.MeshType.Sphere, Enum.MeshType.Cylinder, Enum.MeshType.Brick, Enum.MeshType.Wedge}
+local CORE = {Torso = true, UpperTorso = true, LowerTorso = true}
+local NOSHAPE = {Head = true}
+local plr, status, S = H.plr, H.status, H.state
+S.disco = S.disco or {}
+local D = S.disco
+local function specialMesh(p) return p:FindFirstChildOfClass("SpecialMesh") end
+
+if D.on then
+    D.on = false
+    D.token = (D.token or 0) + 1
+    local w0 = os.clock()
+    while (D.colorBusy or D.reshapeBusy) and os.clock() - w0 < 1.5 do task.wait() end
+    local api = H.api()
+    if api then
+        local items = {}
+        for v, c in pairs(D.orig or {}) do
+            if v.Parent then items[#items + 1] = {Part = v, Color = c, UnionColoring = false} end
+        end
+        if #items > 0 then
+            pcall(function() api:InvokeServer("SyncColor", items) end)
+        end
+        local restore, remove = {}, {}
+        for v, t in pairs(D.meshOrig or {}) do
+            if v.Parent and specialMesh(v) then
+                restore[#restore + 1] = {Part = v, MeshType = t, Scale = D.scaleOrig[v]}
+            end
+        end
+        for v in pairs(D.meshMade or {}) do
+            local m = v.Parent and specialMesh(v)
+            if m then remove[#remove + 1] = m end
+        end
+        if #restore > 0 then pcall(function() api:InvokeServer("SyncMesh", restore) end) end
+        if #remove > 0 then pcall(function() api:InvokeServer("Remove", remove) end) end
+    end
+    D.orig = {}
+    D.shaped, D.meshMade, D.meshOrig, D.chosen, D.scaleOrig = {}, {}, {}, {}, {}
+    status("Disco char stopped")
+    return
+end
+
+local function randShape(part)
+    local list = (part and CORE[part.Name]) and SHAPES or LIMBSHAPES
+    return list[math.random(1, #list)]
+end
+local function discoParts()
+    local list = {}
+    local ch = plr.Character
+    if ch then
+        for _, v in ipairs(ch:GetDescendants()) do
+            if v:IsA("BasePart") and v.Name ~= "HumanoidRootPart" and not v:FindFirstAncestorOfClass("Accessory") and not v:FindFirstAncestorOfClass("Tool") then
+                list[#list + 1] = v
+                if D.orig[v] == nil then D.orig[v] = v.Color end
+            end
+        end
+    end
+    return list
+end
+local function discoShape(api, list)
+    local need = {}
+    for _, v in ipairs(list) do
+        if v:IsA("Part") and not NOSHAPE[v.Name] and not D.shaped[v] then need[#need + 1] = v end
+    end
+    if #need == 0 then return end
+    local create = {}
+    for _, v in ipairs(need) do
+        local m = specialMesh(v)
+        if m then
+            D.meshOrig[v] = m.MeshType
+            D.scaleOrig[v] = m.Scale
+        else
+            create[#create + 1] = {Part = v}
+            D.meshMade[v] = true
+        end
+    end
+    if #create > 0 then
+        pcall(function() api:InvokeServer("CreateMeshes", create) end)
+        task.wait(0.25)
+    end
+    local items = {}
+    for _, v in ipairs(need) do
+        D.chosen[v] = randShape(v)
+        items[#items + 1] = {Part = v, MeshType = D.chosen[v], Scale = Vector3.new(1, 1, 1)}
+    end
+    local allOk = false
+    for _ = 1, 3 do
+        pcall(function() api:InvokeServer("SyncMesh", items) end)
+        task.wait(0.3)
+        allOk = true
+        for _, v in ipairs(need) do
+            local m = specialMesh(v)
+            if not m or m.MeshType ~= D.chosen[v] then
+                allOk = false
+                break
+            end
+        end
+        if allOk then break end
+    end
+    for _, v in ipairs(need) do D.shaped[v] = true end
+    if not allOk and not D.shapeWarned then
+        D.shapeWarned = true
+        status("Color works, but shape change rejected by F3X/game")
+    end
+end
+local function discoReshape(api)
+    if D.reshapeBusy or os.clock() - D.lastShape < SHAPEWAIT then return end
+    D.lastShape = os.clock()
+    local items = {}
+    for v in pairs(D.shaped) do
+        if v.Parent and specialMesh(v) then
+            D.chosen[v] = randShape(v)
+            items[#items + 1] = {Part = v, MeshType = D.chosen[v], Scale = Vector3.new(1, 1, 1)}
+        end
+    end
+    if #items > 0 then
+        D.reshapeBusy = true
+        task.spawn(function()
+            pcall(function() api:InvokeServer("SyncMesh", items) end)
+            D.reshapeBusy = false
+        end)
+    end
+end
+
+if not H.api() then status("F3X not in backpack!") return end
+if not plr.Character then status("Character not found!") return end
+D.on = true
+D.token = (D.token or 0) + 1
+local token = D.token
+D.orig, D.shaped, D.meshMade, D.meshOrig, D.chosen, D.scaleOrig = {}, {}, {}, {}, {}, {}
+D.lastShape = os.clock()
+D.shapeWarned = false
+D.colorBusy, D.reshapeBusy = false, false
+status("Disco char running...")
+while D.on and D.token == token do
+    local a = H.api()
+    local list = discoParts()
+    if a and #list > 0 then
+        discoShape(a, list)
+        discoReshape(a)
+        local items = {}
+        for _, v in ipairs(list) do
+            items[#items + 1] = {
+                Part = v,
+                Color = COLORS[math.random(1, #COLORS)],
+                UnionColoring = false,
+            }
+        end
+        if not D.colorBusy then
+            D.colorBusy = true
+            task.spawn(function()
+                pcall(function() a:InvokeServer("SyncColor", items) end)
+                D.colorBusy = false
+            end)
+        end
+    end
+    task.wait(WAIT)
+end
+]==]
+
+SRC.clear = HDR .. [==[local api, status = H.api(), H.status
+if H.busy then return end
+if not api then status("F3X not in backpack!") return end
+H.busy = true
+local function isCharPart(p)
+    local m = p:FindFirstAncestorOfClass("Model")
+    while m do
+        if m:FindFirstChildOfClass("Humanoid") then return true end
+        m = m:FindFirstAncestorOfClass("Model")
+    end
+    return false
+end
+local list = {}
+for _, p in ipairs(H.parts()) do
+    if not isCharPart(p) then list[#list + 1] = p end
+end
+if #list == 0 then
+    status("No parts")
+    H.busy = false
+    return
+end
+status("Clear: unlocking " .. #list .. " parts...")
+H.runPool(api, "SetLocked", H.chunks(list, 100), "Unlock", false)
+H.runPool(api, "Remove", H.chunks(list, 100), "Remove")
+status("Workspace cleared: " .. #list .. " parts")
+H.busy = false
+]==]
+
+SRC.base = HDR .. [==[local BASESIZE = Vector3.new(2048, 16, 2048)
+local BASECOLOR = Color3.fromRGB(99, 95, 98)
+local api, step, f3x, status, S = H.api(), H.step, H.f3x, H.status, H.state
+if not api then status("F3X not in backpack!") return end
+if S.basePart then
+    pcall(function() api:InvokeServer("Remove", {S.basePart}) end)
+    H.mset[S.basePart] = nil
+    S.basePart = nil
+    status("Baseplate removed")
+    return
+end
+local hrp = H.plr.Character and H.plr.Character:FindFirstChild("HumanoidRootPart")
+if not hrp then status("Character not found!") return end
+status("Creating baseplate...")
+local pos = hrp.Position
+local cf = CFrame.new(pos.X, pos.Y - 3.2 - BASESIZE.Y / 2, pos.Z)
+local ok, part = pcall(function()
+    return api:InvokeServer("CreatePart", "Normal", cf, workspace)
+end)
+if not ok or not part then status("Baseplate failed: part not created") return end
+S.basePart = part
+H.mset[part] = true
+step(function() f3x(api, "SetName", {part}, "Baseplate") end)
+step(function() f3x(api, "SyncAnchor", {{Part = part, Anchored = true}}) end)
+step(function() f3x(api, "SyncCollision", {{Part = part, CanCollide = true}}) end)
+step(function() f3x(api, "SyncMaterial", {{Part = part, Material = Enum.Material.Plastic}}) end)
+step(function() f3x(api, "SyncColor", {{Part = part, Color = BASECOLOR, UnionColoring = false}}) end)
+step(function() f3x(api, "SyncResize", {{Part = part, Size = BASESIZE, CFrame = cf}}) end)
+for _ = 1, 3 do
+    task.wait(0.3)
+    if not part.Parent then break end
+    if (part.Size - BASESIZE).Magnitude < 1 then break end
+    step(function() f3x(api, "SyncResize", {{Part = part, Size = BASESIZE, CFrame = cf}}) end)
+end
+local function studs()
+    step(function()
+        f3x(api, "SyncSurface", {{Part = part, Surfaces = {Top = Enum.SurfaceType.Studs}}})
+    end)
+end
+studs()
+for _ = 1, 3 do
+    task.wait(0.3)
+    if not part.Parent then break end
+    if part:IsA("BasePart") and part.TopSurface == Enum.SurfaceType.Studs then break end
+    studs()
+end
+step(function() f3x(api, "SetLocked", {part}, true) end)
+if part.Parent then
+    local studOk = part.TopSurface == Enum.SurfaceType.Studs
+    status(string.format("Baseplate OK | size %d/%d/%d | studs %s", part.Size.X, part.Size.Y, part.Size.Z, studOk and "yes" or "failed"))
+else
+    S.basePart = nil
+    H.mset[part] = nil
+    status("Baseplate lost (blocked by game?)")
+end
+]==]
+
+SRC.realm = HDR .. [==[local USERNAME = "melamun_wak"
+local WALLIMG_LEFT = "97885482179516"  -- wall images (edit here)
+local WALLIMG_RIGHT = "110437676963312"
+local MSGTEXT = "WELCOME TO REALM LINUKS"
+local MUSICID = "1839246711"
+local FLOORSIZE = 2048 -- floor width/depth (same as regular Baseplate)
+local WALLGAP = 24 -- how far apart the two walls are (wall itself is a neat WALLH x WALLH square)
+local WALLH = 20 -- wall height
+local BASECOLOR = Color3.fromRGB(99, 95, 98)
+local api, status, S = H.api(), H.status, H.state
+if H.busy then status("Busy, try again") return end
+if not api then status("F3X not in backpack!") return end
+local hrp = H.plr.Character and H.plr.Character:FindFirstChild("HumanoidRootPart")
+if not hrp then status("Character not found!") return end
+
+status("Clearing workspace...")
+if H.SRC and H.SRC.clear then
+    local fn = loadstring(H.SRC.clear)
+    if fn then pcall(fn) end
+end
+
+H.busy = true
+S.realm = S.realm or {}
+local function track(part)
+    H.mset[part] = true
+    S.realm[#S.realm + 1] = part
+    return part
+end
+-- fires every sync call back-to-back with no artificial delay, for fast building
+local function fastPart(size, cf, mat, col, trans, collide, nm, studs)
+    local ok, part = pcall(function() return api:InvokeServer("CreatePart", "Normal", cf, workspace) end)
+    if not ok or not part then return nil end
+    track(part)
+    pcall(function() api:InvokeServer("SetName", {part}, nm) end)
+    pcall(function() api:InvokeServer("SyncAnchor", {{Part = part, Anchored = true}}) end)
+    pcall(function() api:InvokeServer("SyncResize", {{Part = part, Size = size, CFrame = cf}}) end)
+    pcall(function() api:InvokeServer("SyncCollision", {{Part = part, CanCollide = collide}}) end)
+    pcall(function() api:InvokeServer("SyncMaterial", {{Part = part, Material = mat, Transparency = trans}}) end)
+    pcall(function() api:InvokeServer("SyncColor", {{Part = part, Color = col, UnionColoring = false}}) end)
+    if studs then
+        pcall(function() api:InvokeServer("SyncSurface", {{Part = part, Surfaces = {Top = Enum.SurfaceType.Studs}}}) end)
+    end
+    pcall(function() api:InvokeServer("SetLocked", {part}, true) end)
+    return part
+end
+local function decalOn(part, face, img)
+    pcall(function() api:InvokeServer("CreateTextures", {{Part = part, Face = face, TextureType = "Decal"}}) end)
+    pcall(function() api:InvokeServer("SyncTexture", {{Part = part, Face = face, TextureType = "Decal", Texture = H.toId(img)}}) end)
+end
+
+status("Building realm...")
+local base = hrp.Position
+local floorCF = CFrame.new(base.X, base.Y - 11, base.Z)
+local floor = fastPart(Vector3.new(FLOORSIZE, 16, FLOORSIZE), floorCF, Enum.Material.Plastic, BASECOLOR, 0, true, "RealmBaseplate", true)
+local topY = base.Y - 11 + 8 -- top of the floor
+local half = WALLGAP / 2
+
+local leftCF = CFrame.new(base.X - half, topY + WALLH / 2, base.Z)
+local leftWall = fastPart(Vector3.new(2, WALLH, WALLH), leftCF, Enum.Material.Plastic, Color3.new(1, 1, 1), 1, false, "RealmWallLeft")
+if leftWall then decalOn(leftWall, Enum.NormalId.Right, WALLIMG_LEFT) end
+
+local rightCF = CFrame.new(base.X + half, topY + WALLH / 2, base.Z)
+local rightWall = fastPart(Vector3.new(2, WALLH, WALLH), rightCF, Enum.Material.Plastic, Color3.new(1, 1, 1), 1, false, "RealmWallRight")
+if rightWall then decalOn(rightWall, Enum.NormalId.Left, WALLIMG_RIGHT) end
+
+
+status("Realm built (baseplate + 2 walls) for " .. USERNAME)
+H.busy = false
+
+H.hd(";m " .. MSGTEXT, "Welcome message sent")
+task.spawn(function()
+    local rc = H.rc()
+    if rc then
+        pcall(function()
+            rc:InvokeServer(";music " .. MUSICID)
+            rc:InvokeServer(";pitch 1")
+            rc:InvokeServer(";volume 10")
+        end)
+    end
+end)
+if H.SRC and H.SRC.sky2 then
+    local fn = loadstring(H.SRC.sky2)
+    if fn then task.spawn(fn) end
+end
+]==]
+
+SRC.realmDel = HDR .. [==[local api, status, S = H.api(), H.status, H.state
+local list = S.realm or {}
+if #list == 0 then status("No realm to remove") return end
+if not api then status("F3X not in backpack!") return end
+if H.busy then status("Busy, try again") return end
+H.busy = true
+status("Removing realm: " .. #list .. " parts...")
+H.runPool(api, "Remove", H.chunks(list, 100), "Remove")
+for _, p in ipairs(list) do H.mset[p] = nil end
+S.realm = {}
+status("Realm removed")
+H.busy = false
+]==]
+
+SRC.hint = HDR .. [==[H.hd(";h TEAM LINUKS JOIN TODAY", "Hint sent")
+]==]
+
+SRC.jumpscare = HDR .. [==[local gui = H.plr:FindFirstChild("PlayerGui")
+if not gui then H.status("PlayerGui not found!", false) return end
+local scr = Instance.new("ScreenGui")
+scr.Name = "n00bJumpscare"
+scr.DisplayOrder = 10000
+scr.Parent = gui
+local flash = Instance.new("Frame", scr)
+flash.Size = UDim2.new(1, 0, 1, 0)
+flash.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+flash.BorderSizePixel = 0
+H.status("BOO!", true)
+task.spawn(function()
+    for i = 1, 6 do
+        flash.Visible = (i % 2 == 1)
+        task.wait(0.07)
+    end
+    scr:Destroy()
+end)
+]==]
+
+local IDS = {sky = "110437676963312", dec = "109854311320656", par = "97885482179516"}
+local IDDEF = {sky = IDS.sky, dec = IDS.dec, par = IDS.par}
+local function buildSrc()
+    SRC.sky = skySrc(SKYTPL, IDS.sky, "Sky", "Skybox", "sky")
+    SRC.dec = (HDR .. DECTPL):gsub("@DEC@", IDS.dec)
+    SRC.particle = (HDR .. PARTPL):gsub("@PAR@", IDS.par)
+end
+buildSrc()
+for i, id in ipairs(MUSICS) do SRC["m" .. i] = musicSrc(i, id) end
+H.SRC = SRC
+
+-- ===== executor (left side) =====
+-- ===== syntax highlighter (colors the script text in the executor) =====
+local KEYWORDS, BUILTINS = {}, {}
+for w in ("and break do else elseif end for function if in local not or repeat return then until while continue"):gmatch("%a+") do KEYWORDS[w] = true end
+for w in ("game workspace script Instance Enum Vector3 Vector2 CFrame Color3 UDim2 UDim BrickColor task math string table os utf8 coroutine pcall xpcall print warn error assert ipairs pairs next select type typeof tostring tonumber require loadstring getgenv gethui setmetatable getmetatable rawget rawset unpack tick wait spawn delay _G shared"):gmatch("%S+") do BUILTINS[w] = true end
+local LITERALS = {["nil"] = true, ["true"] = true, ["false"] = true, self = true}
+local C_KEY, C_LIT, C_BUILTIN, C_NUM = "#f86d7c", "#ffc600", "#84d6f7", "#ffc600"
+local C_STR, C_COM, C_FUNC, C_PROP = "#adf195", "#6a737d", "#fdfbac", "#9cdcfe"
+local ESCMAP = {["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;"}
+local function esc(t) return (t:gsub("[&<>]", ESCMAP)) end
+
+local function highlight(src, level)
+    if level >= 3 then return esc(src) end
+    local out, n, buf = {}, 0, {}
+    local function flush()
+        if #buf > 0 then
+            n = n + 1
+            out[n] = esc(table.concat(buf))
+            buf = {}
+        end
+    end
+    local function put(txt, color)
+        if color then
+            flush()
+            local first = true
+            for part in (txt .. "\n"):gmatch("(.-)\n") do
+                if not first then
+                    n = n + 1
+                    out[n] = "\n"
+                end
+                first = false
+                if part ~= "" then
+                    n = n + 1
+                    out[n] = '<font color="' .. color .. '">' .. esc(part) .. "</font>"
+                end
+            end
+        else
+            buf[#buf + 1] = txt
+        end
+    end
+    local i, len = 1, #src
+    while i <= len do
+        local c = src:sub(i, i)
+        if src:sub(i, i + 1) == "--" then
+            local eq = src:match("^%-%-%[(=*)%[", i)
+            local e
+            if eq then
+                local _, ce = src:find("]" .. eq .. "]", i, true)
+                e = ce or len
+            else
+                e = (src:find("\n", i, true) or (len + 1)) - 1
+            end
+            put(src:sub(i, e), C_COM)
+            i = e + 1
+        elseif c == '"' or c == "'" then
+            local j, e = i + 1, len
+            while true do
+                local d = src:sub(j, j)
+                if d == "" then e = len break end
+                if d == "\n" then e = j - 1 break end
+                if d == "\\" then
+                    j = j + 2
+                elseif d == c then
+                    e = j
+                    break
+                else
+                    j = j + 1
+                end
+            end
+            put(src:sub(i, e), C_STR)
+            i = e + 1
+        elseif c == "[" and src:match("^%[=*%[", i) then
+            local eq = src:match("^%[(=*)%[", i)
+            local _, ce = src:find("]" .. eq .. "]", i, true)
+            local e = ce or len
+            put(src:sub(i, e), C_STR)
+            i = e + 1
+        elseif c:match("%d") then
+            local w = src:match("^0[xX]%x+", i) or src:match("^%d+%.?%d*", i)
+            put(w, C_NUM)
+            i = i + #w
+        elseif c:match("[%a_]") then
+            local w = src:match("^[%a_][%w_]*", i)
+            local color = nil
+            if KEYWORDS[w] then
+                color = C_KEY
+            elseif LITERALS[w] then
+                color = C_LIT
+            else
+                local prev = src:sub(i - 1, i - 1)
+                local isField = (prev == "." and src:sub(i - 2, i - 1) ~= "..") or prev == ":"
+                if BUILTINS[w] and not isField then
+                    color = C_BUILTIN
+                elseif src:sub(i + #w, i + #w) == "(" then
+                    color = C_FUNC
+                elseif isField then
+                    color = C_PROP
+                end
+            end
+            put(w, color)
+            i = i + #w
+        else
+            buf[#buf + 1] = c
+            i = i + 1
+        end
+    end
+    flush()
+    return table.concat(out)
+end
+local codeScroll = Instance.new("ScrollingFrame", f)
+codeScroll.Name = "Executor"
+codeScroll.Position = UDim2.new(0, 6, 0, 36)
+codeScroll.Size = UDim2.new(0, 302, 0, 190)
+codeScroll.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+codeScroll.BackgroundTransparency = 0.1
+codeScroll.BorderSizePixel = 0
+codeScroll.ScrollBarThickness = 5
+codeScroll.ScrollingDirection = Enum.ScrollingDirection.XY
+codeScroll.AutomaticCanvasSize = Enum.AutomaticSize.XY
+codeScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+stroke(codeScroll, 2)
+local box = Instance.new("TextBox", codeScroll)
+box.Size = UDim2.new(1, -8, 1, 0)
+box.AutomaticSize = Enum.AutomaticSize.XY
+box.BackgroundTransparency = 1
+box.Text = ""
+box.PlaceholderText = "Paste Lua script here..."
+box.TextColor3 = B
+box.PlaceholderColor3 = Color3.fromRGB(200, 200, 200)
+box.Font = Enum.Font.Code
+box.TextSize = 12
+box.TextXAlignment = Enum.TextXAlignment.Left
+box.TextYAlignment = Enum.TextYAlignment.Top
+box.ClearTextOnFocus = false
+box.MultiLine = true
+box.TextWrapped = false
+box.TextTransparency = 0.5
+-- colored copy of the text, drawn over the (faded) box text
+local colored = Instance.new("Frame", box)
+colored.Name = "Colored"
+colored.Size = UDim2.new(1, 0, 1, 0)
+colored.BackgroundTransparency = 1
+colored.Active = false
+local okH, szH = pcall(function()
+    return game:GetService("TextService"):GetTextSize("Ag", 12, Enum.Font.Code, Vector2.new(100000, 100000))
+end)
+local LINEH = (okH and szH.Y) or 12
+local MAXCHUNK = 12000
+local colorLabels = {}
+local function chunkLabel(i)
+    local l = colorLabels[i]
+    if not l then
+        l = Instance.new("TextLabel", colored)
+        l.BackgroundTransparency = 1
+        l.Active = false
+        l.RichText = true
+        l.Font = Enum.Font.Code
+        l.TextSize = 12
+        l.TextColor3 = B
+        l.TextXAlignment = Enum.TextXAlignment.Left
+        l.TextYAlignment = Enum.TextYAlignment.Top
+        l.TextWrapped = false
+        colorLabels[i] = l
+    end
+    return l
+end
+local function refreshColors()
+    local rich = highlight(box.Text, 1)
+    local chunks, cur, curLen, startLine = {}, {}, 0, 0
+    local idx = 0
+    for ln in (rich .. "\n"):gmatch("(.-)\n") do
+        idx = idx + 1
+        if curLen + #ln > MAXCHUNK and #cur > 0 then
+            chunks[#chunks + 1] = {start = startLine, n = #cur, text = table.concat(cur, "\n")}
+            cur, curLen, startLine = {}, 0, idx - 1
+        end
+        cur[#cur + 1] = ln
+        curLen = curLen + #ln + 1
+    end
+    chunks[#chunks + 1] = {start = startLine, n = #cur, text = table.concat(cur, "\n")}
+    for i, ch in ipairs(chunks) do
+        local l = chunkLabel(i)
+        l.Position = UDim2.new(0, 0, 0, ch.start * LINEH)
+        l.Size = UDim2.new(1, 0, 0, ch.n * LINEH)
+        l.Text = ch.text
+        l.Visible = true
+    end
+    for i = #chunks + 1, #colorLabels do colorLabels[i].Visible = false end
+end
+box:GetPropertyChangedSignal("Text"):Connect(refreshColors)
+refreshColors()
+
+-- watermark inside the script area (does not scroll, does not block taps)
+do
+    local wm = Instance.new("TextLabel", f)
+    wm.Name = "Watermark"
+    wm.Size = UDim2.new(0, 140, 0, 16)
+    wm.Position = UDim2.new(0, 154, 0, 206)
+    wm.BackgroundTransparency = 1
+    wm.Text = "by n00byd0lan"
+    wm.TextColor3 = B
+    wm.TextTransparency = 0.45
+    wm.Font = Enum.Font.Code
+    wm.TextSize = 11
+    wm.TextXAlignment = Enum.TextXAlignment.Right
+    wm.Active = false
+    wm.ZIndex = 5
+end
+
+local function mkBtn(txt, x, w)
+    local b = Instance.new("TextButton", f)
+    b.Size = UDim2.new(0, w, 0, 30)
+    b.Position = UDim2.new(0, x, 0, 230)
+    b.BackgroundColor3 = BTNBG
+    b.BackgroundTransparency = 0.15
+    b.Text = txt
+    b.TextColor3 = B
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 13
+    stroke(b, 2)
+    return b
+end
+local bRun = mkBtn("Run", 6, 96)
+local bClr = mkBtn("Clear", 108, 96)
+local bAuto = mkBtn("Auto Run: OFF", 210, 98)
+bAuto.TextSize = 11
+local bInject = mkBtn("Inject", 6, 302)
+bInject.Name = "Inject"
+bInject.Position = UDim2.new(0, 6, 0, 264)
+bInject.Size = UDim2.new(0, 302, 0, 28)
+bInject.MouseButton1Click:Connect(function()
+    if injected or injecting then return end
+    injecting = true
+    bInject.Text = "Injecting..."
+    setStatus("Injecting...")
+    task.spawn(function()
+        task.wait(1.2)
+        injected, injecting = true, false
+        bInject.Text = "Injected"
+        bInject.TextColor3 = COLOR_OK
+        setStatus("Injected successfully", true)
+    end)
+end)
+local autoRun = false
+
+local function runBox()
+    if needInject() then return end
+    local src = box.Text
+    if src == "" then
+        setStatus("Script is empty!", false)
+        return
+    end
+    local fn, err = loadstring(src)
+    if not fn then
+        setStatus("Syntax error: " .. tostring(err):sub(1, 60), false)
+        warn("[EXEC] " .. tostring(err))
+        return
+    end
+    task.spawn(function()
+        local c0 = statusCount
+        local ok, e = pcall(fn)
+        if ok then
+            -- keep the script's own result (e.g. "Skybox OK") if it set one
+            if statusCount == c0 then setStatus("Script executed", true) end
+        else
+            setStatus("Error: " .. tostring(e):sub(1, 60), false)
+            warn("[EXEC] " .. tostring(e))
+        end
+    end)
+end
+bRun.MouseButton1Click:Connect(runBox)
+bClr.MouseButton1Click:Connect(function()
+    if needInject() then return end
+    box.Text = ""
+    setStatus("Script box cleared")
+end)
+bAuto.MouseButton1Click:Connect(function()
+    if needInject() then return end
+    autoRun = not autoRun
+    bAuto.Text = autoRun and "Auto Run: ON" or "Auto Run: OFF"
+end)
+
+-- ===== menu (right side, scrolls up/down) =====
+local menu = Instance.new("ScrollingFrame", f)
+menu.Name = "Menu"
+menu.Position = UDim2.new(0, 314, 0, 36)
+menu.Size = UDim2.new(0, 134, 0, 300)
+menu.BackgroundColor3 = W
+menu.BackgroundTransparency = 0.35
+menu.BorderSizePixel = 0
+menu.ScrollBarThickness = 4
+menu.ScrollingDirection = Enum.ScrollingDirection.Y
+menu.AutomaticCanvasSize = Enum.AutomaticSize.Y
+menu.CanvasSize = UDim2.new(0, 0, 0, 0)
+stroke(menu, 2)
+local list = Instance.new("UIListLayout", menu)
+list.Padding = UDim.new(0, 4)
+list.SortOrder = Enum.SortOrder.LayoutOrder
+local padding = Instance.new("UIPadding", menu)
+padding.PaddingTop = UDim.new(0, 4)
+padding.PaddingBottom = UDim.new(0, 4)
+padding.PaddingLeft = UDim.new(0, 4)
+padding.PaddingRight = UDim.new(0, 8)
+
+local order = 0
+local function addHeader(txt)
+    order = order + 1
+    local l = Instance.new("TextLabel", menu)
+    l.Size = UDim2.new(1, 0, 0, 20)
+    l.LayoutOrder = order
+    l.BackgroundColor3 = W
+    l.BackgroundTransparency = 0.2
+    l.Text = txt
+    l.TextColor3 = B
+    l.Font = Enum.Font.GothamBold
+    l.TextSize = 11
+    stroke(l, 1)
+end
+local function addItem(txt, key)
+    order = order + 1
+    local b = Instance.new("TextButton", menu)
+    b.Size = UDim2.new(1, 0, 0, 26)
+    b.LayoutOrder = order
+    b.BackgroundColor3 = BTNBG
+    b.BackgroundTransparency = 0.15
+    b.Text = txt
+    b.TextColor3 = B
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 12
+    stroke(b, 2)
+    b.MouseButton1Click:Connect(function()
+        if needInject() then return end
+        box.Text = SRC[key]
+        codeScroll.CanvasPosition = Vector2.new(0, 0)
+        setStatus("Loaded: " .. txt)
+        if autoRun then runBox() end
+    end)
+end
+
+local MENU = {
+    {"HD ADMIN"},
+    {"Char All", "char"},
+    {"Message (;m)", "msg"},
+    {"Notice All", "notice"},
+    {"Get Gear", "gear"},
+    {"Get BTools", "btools"},
+    {"Title", "title"},
+    {"R6", "r6"},
+    {"FEATURES"},
+    {"Skybox", "sky"},
+    {"Remove Skybox", "skyDel"},
+    {"Skybox 2", "sky2"},
+    {"Remove Skybox 2", "sky2Del"},
+    {"Decal All Parts", "dec"},
+    {"Remove Decal", "decDel"},
+    {"Head Particle", "particle"},
+    {"666 Fire", "fire"},
+    {"Unanchor All", "unanchor"},
+    {"Tilt Rotation", "tilt"},
+    {"Float Pad", "pad"},
+    {"Disco Char", "disco"},
+    {"Clear Workspace", "clear"},
+    {"Baseplate", "base"},
+    {"Realm", "realm"},
+    {"Remove Realm", "realmDel"},
+    {"MUSIC"},
+    {"Music 1", "m1"},
+    {"Music 2", "m2"},
+    {"Music 3", "m3"},
+    {"Music 4", "m4"},
+    {"Music 5", "m5"},
+    {"Volume MAX", "vol"},
+}
+for _, e in ipairs(MENU) do
+    if e[2] then addItem(e[1], e[2]) else addHeader(e[1]) end
+end
+
+-- ===== ID settings panel (swipe the ">" handle on the right edge) =====
+local RunService = game:GetService("RunService")
+local settingsOpen = false
+local PANEL_W = 300
+local slideProgress = 0
+local animToken = 0
+local function animateSlide(target)
+    animToken = animToken + 1
+    local myToken = animToken
+    local startVal = slideProgress
+    local dur = 0.22
+    local t0 = os.clock()
+    while animToken == myToken do
+        local a = math.clamp((os.clock() - t0) / dur, 0, 1)
+        local eased = 1 - (1 - a) * (1 - a)
+        slideProgress = startVal + (target - startVal) * eased
+        if a >= 1 then break end
+        task.wait()
+    end
+    slideProgress = target
+end
+local function openSettings()
+    if settingsOpen then return end
+    settingsOpen = true
+    setStatus("Settings opened")
+    task.spawn(function() animateSlide(1) end)
+end
+local function closeSettings()
+    if not settingsOpen then return end
+    settingsOpen = false
+    setStatus("Settings closed")
+    task.spawn(function() animateSlide(0) end)
+end
+
+local pgS = Instance.new("Frame", gui)
+pgS.Name = "Settings"
+pgS.Size = UDim2.new(0, 0, 0, f.Size.Y.Offset)
+pgS.BackgroundColor3 = W
+pgS.BackgroundTransparency = 0.1
+pgS.BorderSizePixel = 0
+pgS.ClipsDescendants = true
+pgS.Visible = false
+stroke(pgS, 3)
+RunService.RenderStepped:Connect(function()
+    local gx, gy = gui.AbsolutePosition.X, gui.AbsolutePosition.Y
+    local fx, fy = f.AbsolutePosition.X, f.AbsolutePosition.Y
+    pgS.Position = UDim2.fromOffset(fx - gx + f.AbsoluteSize.X, fy - gy)
+    pgS.Size = UDim2.new(0, math.floor(PANEL_W * slideProgress), 0, f.AbsoluteSize.Y)
+    pgS.Visible = f.Visible and (settingsOpen or slideProgress > 0)
+end)
+
+local swipeHandle = Instance.new("TextButton", f)
+swipeHandle.Name = "SwipeHandle"
+swipeHandle.Size = UDim2.new(0, 16, 0, 300)
+swipeHandle.Position = UDim2.new(1, -16, 0, 36)
+swipeHandle.BackgroundColor3 = BTNBG
+swipeHandle.BackgroundTransparency = 0.1
+swipeHandle.Text = ">"
+swipeHandle.TextColor3 = B
+swipeHandle.Font = Enum.Font.GothamBold
+swipeHandle.TextSize = 16
+swipeHandle.AutoButtonColor = false
+swipeHandle.ZIndex = 50
+swipeHandle.Active = true
+stroke(swipeHandle, 1)
+do
+    local dragging, triggered, startX = false, false, 0
+    local function within(pos)
+        local ap, as = swipeHandle.AbsolutePosition, swipeHandle.AbsoluteSize
+        return pos.X >= ap.X - 12 and pos.X <= ap.X + as.X and pos.Y >= ap.Y and pos.Y <= ap.Y + as.Y
+    end
+    UIS.InputBegan:Connect(function(input)
+        if not f.Visible then return end
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        if within(input.Position) then
+            dragging = true
+            triggered = false
+            startX = input.Position.X
+        end
+    end)
+    UIS.InputChanged:Connect(function(input)
+        if not dragging or triggered then return end
+        if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        local dx = input.Position.X - startX
+        if dx >= 28 then
+            triggered = true
+            openSettings()
+            swipeHandle.Text = "<"
+        elseif dx <= -28 then
+            triggered = true
+            closeSettings()
+            swipeHandle.Text = ">"
+        end
+    end)
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+local function sBtn(txt, pos, size)
+    local b = Instance.new("TextButton", pgS)
+    b.Size = size
+    b.Position = pos
+    b.BackgroundColor3 = BTNBG
+    b.BackgroundTransparency = 0.15
+    b.Text = txt
+    b.TextColor3 = B
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 13
+    stroke(b, 2)
+    return b
+end
+local function idBox(ph, y, default)
+    local tb = Instance.new("TextBox", pgS)
+    tb.Size = UDim2.new(0.92, 0, 0, 34)
+    tb.Position = UDim2.new(0.04, 0, 0, y)
+    tb.BackgroundColor3 = BTNBG
+    tb.BackgroundTransparency = 0.15
+    tb.Text = default
+    tb.PlaceholderText = ph
+    tb.TextColor3 = B
+    tb.PlaceholderColor3 = Color3.fromRGB(200, 200, 200)
+    tb.Font = Enum.Font.GothamBold
+    tb.TextSize = 13
+    tb.ClearTextOnFocus = false
+    stroke(tb, 2)
+    return tb
+end
+do
+    local sTitle = Instance.new("TextLabel", pgS)
+    sTitle.Size = UDim2.new(1, 0, 0, 26)
+    sTitle.BackgroundColor3 = W
+    sTitle.BackgroundTransparency = 0.25
+    sTitle.Text = "ID Settings"
+    sTitle.TextColor3 = B
+    sTitle.Font = Enum.Font.GothamBold
+    sTitle.TextSize = 13
+end
+local boxSky = idBox("Skybox image ID", 34, IDS.sky)
+local boxDec = idBox("Decal image ID", 80, IDS.dec)
+local boxPar = idBox("Particle image ID", 126, IDS.par)
+local bApply = sBtn("Apply", UDim2.new(0.04, 0, 0, 172), UDim2.new(0.44, 0, 0, 34))
+local bReset = sBtn("Reset", UDim2.new(0.52, 0, 0, 172), UDim2.new(0.44, 0, 0, 34))
+local bCloseSet = sBtn("Close Settings", UDim2.new(0.04, 0, 1, -46), UDim2.new(0.92, 0, 0, 36))
+local function clean(t) return (tostring(t):gsub("%D", "")) end
+bApply.MouseButton1Click:Connect(function()
+    if needInject() then return end
+    local a, d, p = clean(boxSky.Text), clean(boxDec.Text), clean(boxPar.Text)
+    if a == "" or d == "" or p == "" then
+        setStatus("ID can't be empty (numbers only)!")
+        return
+    end
+    IDS.sky, IDS.dec, IDS.par = a, d, p
+    H.usedNums[a], H.usedNums[d], H.usedNums[p] = true, true, true
+    boxSky.Text, boxDec.Text, boxPar.Text = a, d, p
+    buildSrc()
+    setStatus("ID applied (reload the script from the menu)")
+end)
+bReset.MouseButton1Click:Connect(function()
+    if needInject() then return end
+    IDS.sky, IDS.dec, IDS.par = IDDEF.sky, IDDEF.dec, IDDEF.par
+    boxSky.Text, boxDec.Text, boxPar.Text = IDS.sky, IDS.dec, IDS.par
+    buildSrc()
+    setStatus("ID reset to default")
+end)
+bCloseSet.MouseButton1Click:Connect(function()
+    closeSettings()
+    swipeHandle.Text = ">"
+end)
